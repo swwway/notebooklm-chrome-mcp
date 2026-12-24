@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "notebooklm-chrome-mcp"
+version = "0.1.0"
+description = "NotebookLM MCP server that works through a Chrome you signed in to yourself: no cookies copied, sharing off, uploads guarded"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "swwway" }]
+keywords = ["mcp", "model-context-protocol", "notebooklm", "claude", "chrome", "devtools"]
+classifiers = [
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "notebooklm-py[mcp]==0.8.7",
+]
+
+[project.scripts]
+notebooklm-chrome-mcp = "notebooklm_chrome_mcp.cli:main"
+
+[project.urls]
+Repository = "https://github.com/swwway/notebooklm-chrome-mcp"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/notebooklm_chrome_mcp"]

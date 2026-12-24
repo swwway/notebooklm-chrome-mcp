@@ -1,0 +1,11 @@
+storage_state.json
+*cookies*
+.env
+.env.*
+*-profile/
+.chrome-*/
+__pycache__/
+*.egg-info/
+.venv/
+dist/
+build/
