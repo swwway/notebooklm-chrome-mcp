@@ -30,6 +30,7 @@ CHAT_STREAM = b")]}'\n\n" + b"".join(CHAT_SNAPS[:60]) + CHAT_MARK + b"".join(CHA
 SECRET = "real-secret"  # stands for every cookie of the browser: the client must neither parse nor pass it on
 SIGN_IN = "https://accounts.google.com/v3/signin/identifier?x=1"
 REDIRECTS = {"/moved": "/next", "/next": "https://media.app.example/file", "/signedout": SIGN_IN,
+             "/moved/dropped": "/dropped", "/moved/lost": "/lost", "/moved/refused": "/refused",
              "/astray": "https://evil.example/collect", "/downgraded": "http://media.app.example/file"}
 
 
@@ -139,8 +140,18 @@ class FakeChrome:
             before.append(self.hold(sid, params["url"], None))
         elif method == "Fetch.continueRequest":
             url, status = self.paused.pop(params["requestId"])
-            before.append(self.hold(sid, urljoin(url, REDIRECTS[urlsplit(url).path]), None) if status
-                          else self.answered(sid, url))
+            path = urlsplit(url).path
+            if status:
+                before.append(self.hold(sid, urljoin(url, REDIRECTS[path]), None))
+            elif path in ("/dropped", "/lost") and url not in self.went:  # Chrome drops the request, then sends it again
+                self.went.append(url)
+                before.append(self.event(sid, requestId="gone", request={"url": url}, responseErrorReason="Aborted"))
+                if path == "/dropped":
+                    before.append(self.hold(sid, url, None))
+            elif path == "/refused":
+                before.append(self.event(sid, requestId="gone", request={"url": url}, responseErrorReason="ConnectionRefused"))
+            else:
+                before.append(self.answered(sid, url))
         elif method == "Fetch.takeResponseBodyAsStream":
             result = {"stream": "stream1"}
         elif method == "IO.read":

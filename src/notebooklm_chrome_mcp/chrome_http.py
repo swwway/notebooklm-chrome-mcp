@@ -30,6 +30,7 @@ STRIPPED = {"content-encoding", "content-length", "transfer-encoding", "set-cook
 CHUNK = 3 << 20
 CALL_TIMEOUT = 30.0  # seconds Chrome has to answer one command
 SEND_RATE = 65536    # bytes a second: the slowest upload that is still given time to finish
+REPEAT = 5.0         # seconds Chrome has to send a navigation it dropped once more
 # Google answers some calls only when the work is done: adding a web page as a source waits for Google to fetch that
 # page, which can take longer than the library's 30 s. A call cut off there is reported as failed although the source
 # was added. A call is given this long to start its answer.
@@ -468,10 +469,13 @@ class Chrome:
             await self.call("Fetch.enable", {"patterns": [{"urlPattern": "*", "requestStage": stage}
                                                           for stage in ("Request", "Response")]}, session)
             self._soon(self._quiet("Page.navigate", {"url": url}, session))
+            dropped = False
             while True:
                 try:
-                    hop = await asyncio.wait_for(paused.get(), timeout)
+                    hop = await asyncio.wait_for(paused.get(), min(timeout, REPEAT) if dropped else timeout)
                 except asyncio.TimeoutError:
+                    if dropped:
+                        raise FetchFailed(f"the browser could not load {where}: Aborted") from None
                     raise FetchFailed(f"the browser did not get an answer from {where} in {timeout:.0f} s",
                                       timed_out=True) from None
                 if hop is None:
@@ -480,6 +484,11 @@ class Chrome:
                 if not google(landed):
                     await self._quiet("Fetch.failRequest", {"requestId": hop["requestId"], "errorReason": "Aborted"}, session)
                     raise FetchFailed(f"{where} leads to {urlsplit(landed).hostname}, which is not Google over https")
+                # Chrome may drop a navigation's request and send it again by itself: seen with every audio and video
+                # of NotebookLM (lh3.googleusercontent.com, Chrome 156). Only a drop with no repeat is a failure.
+                dropped = hop.get("responseErrorReason") == "Aborted"
+                if dropped:
+                    continue
                 if hop.get("responseErrorReason"):
                     raise FetchFailed(f"the browser could not load {where}: {hop['responseErrorReason']}")
                 if not status or status in (301, 302, 303, 307, 308):  # a request about to leave, or a redirect

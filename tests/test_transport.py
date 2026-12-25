@@ -95,6 +95,18 @@ class Socket(WithFakeChrome):
         self.assertEqual(self.closed(), [f"T{self.fake.targets}"])
         self.assertEqual(self.fake.went, [APP + "/moved", APP + "/next", "https://media.app.example/file"])
 
+    async def test_a_navigation_dropped_by_chrome_is_a_failure_only_without_its_repeat(self):
+        await self.chrome.connect()
+        with mock.patch.object(chrome_http, "REPEAT", 0.3):
+            status, _, body = await self.chrome.fetch("GET", APP + "/moved/dropped", {}, b"", 20)
+            self.assertEqual((status, body, self.fake.went), (200, ANSWER, [APP + p for p in ("/moved/dropped", "/dropped", "/dropped")]))
+            started = time.monotonic()
+            for path, reason in (("/moved/lost", "Aborted"), ("/moved/refused", "ConnectionRefused")):
+                with self.assertRaisesRegex(chrome_http.FetchFailed, f"could not load .*: {reason}"):
+                    await self.chrome.fetch("GET", APP + path, {}, b"", 20)
+            self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual(len(self.closed()), 3)
+
     async def test_redirect_off_google_never_leaves_the_browser(self):
         await self.chrome.connect()
         for path, named in (("/astray", "evil.example"), ("/downgraded", "media.app.example")):
