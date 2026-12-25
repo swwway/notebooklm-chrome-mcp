@@ -90,3 +90,5 @@ is skipped.
 ## License
 
 [MIT](LICENSE). notebooklm-py is MIT, by Teng Lin.
+
+Made by [Aspthea](https://aspthea.com), a web design studio.
