@@ -24,7 +24,7 @@ web page: it can stop working at any time, and Google's terms may not allow auto
 
 ## Install
 
-Python 3.10 or newer and Google Chrome. Tested on Linux with Python 3.10, 3.11, 3.13 and 3.14 and Chrome 158 and 159.
+Python 3.11 or newer and Google Chrome. Tested on Linux with Python 3.11, 3.13 and 3.14 and Chrome 158 and 159.
 On macOS the offline tests pass (Python 3.13), a signed-in Chrome was not tried. Windows is not supported.
 
 ```bash
