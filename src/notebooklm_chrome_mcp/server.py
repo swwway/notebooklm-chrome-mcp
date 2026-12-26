@@ -128,7 +128,7 @@ def guard():
             now = await ask.replaced(context, tool, shown.arguments)
             if now.question and now.old != shown.old and not ask.off():
                 raise Refused("the text has changed since it was read. Nothing was done: call again")
-            result = await run(shown.arguments)
+            result = await run(now.arguments | now.kept)
         if isinstance(result.structured_content, dict):
             return ToolResult(structured_content=result.structured_content | now.before, meta=result.meta)
         return result

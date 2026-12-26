@@ -33,7 +33,9 @@ REPLACES = {
     "note": ("note_save", {"notebook": NOTEBOOK, "note": NOTE, "content": "hat"},
              "the text of the note «Packing list», which begins «socks» (5 characters), in the notebook", "note hat"),
     "note by name": ("note_save", {"notebook": "Trip to Porto", "note": "packing list", "title": "List", "content": "hat"},
-                     "in the notebook «Trip to Porto» with a new one, which begins «hat»", "note hat"),
+                     "in the notebook «Trip to Porto» with a new one, which begins «hat»", "note hat, title List"),
+    "part of a word": ("note_save", {"notebook": NOTEBOOK, "note": NOTE, "content": "The sockshop is closed"},
+                       "which begins «socks»", "note The sockshop is closed"),
     "emptied note": ("note_save", {"notebook": NOTEBOOK, "note": NOTE, "content": " "}, "with nothing?", "note  "),
     "instructions": ("chat_configure", {"notebook": NOTEBOOK, "goal": "Be brief", "response_length": "longer"},
                      "which begin «Answer as a guide» (17 characters), with new ones, which begin «Be brief»", "chat Be brief"),
@@ -77,7 +79,7 @@ class Memory:
             return (await notes(None))[0]
 
         async def update(*_, content=None, title=None):
-            write(f"note {content}" if content is not None else f"title {title}")
+            write(f"note {content}" + ("" if title == "Packing list" else f", title {title}"))
 
         def renamed(kind):
             async def rename(*ids, **_):
@@ -255,6 +257,8 @@ class Replacing(Case):
             with self.subTest(case=case):
                 self.assertFalse(error, text)
                 self.assertTrue(done)
+                if case == "title":
+                    self.assertEqual(done, ["note socks, title List"])
                 self.assertEqual(json.loads(text) | before, json.loads(text))
 
     def test_the_yes_is_for_the_text_that_was_shown(self):

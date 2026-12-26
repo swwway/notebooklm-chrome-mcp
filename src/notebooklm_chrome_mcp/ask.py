@@ -2,7 +2,8 @@
 import hashlib
 import json
 import os
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
@@ -70,11 +71,18 @@ def exact(arguments, preview):
 
 @dataclass
 class Edit:
-    """What an edit is about to replace. `question` is empty when nothing is lost: `before` in the answer is enough."""
+    """What an edit is about to replace. `question` is empty when nothing is lost: `before` in the answer is enough.
+    `kept`: what the call leaves out and must stay, sent along as it is, so that a missing field is not read as an empty one."""
     arguments: dict
     before: dict
     old: str = ""
     question: str = ""
+    kept: dict = field(default_factory=dict)
+
+
+def holds(new, old):
+    """Is the whole old text still there, as text of its own and not as a part of other words."""
+    return re.search(rf"(?<!\w){re.escape(old.strip())}(?!\w)", new) is not None
 
 
 async def replaced(context, tool, arguments):
@@ -101,7 +109,7 @@ async def replaced(context, tool, arguments):
             before = {"previous_settings": {"goal": now.goal.name.lower(), "response_length": now.response_length.name.lower(),
                                             "custom_prompt": now.custom_prompt}}
             new = text("goal").strip()
-            if (new or text("chat_mode")) and old.strip() not in new:
+            if (new or text("chat_mode")) and old.strip() and not holds(new, old):
                 into = f"new ones, which begin {line(new)}" if new else f"the preset {line(text('chat_mode'))}"
                 return Edit(pinned, before, old, f"Replace the chat instructions of the notebook {line(arguments['notebook'])}, which begin "
                             f"{line(old)} ({len(old)} characters), with {into}? The old ones are not kept: this cannot be undone.")
@@ -112,11 +120,12 @@ async def replaced(context, tool, arguments):
             if note is None:
                 raise NoteNotFoundError(note_id)
             pinned["note"], before, old, new = note_id, {"previous_title": note.title}, note.content or "", arguments.get("content")
-            if new is None or old.strip() in str(new):
-                return Edit(pinned, before)
+            kept = {k: v for k, v in (("title", note.title), ("content", old)) if arguments.get(k) is None}
+            if new is None or not old.strip() or holds(str(new), old):
+                return Edit(pinned, before, old, kept=kept)
             into = f"a new one, which begins {line(new)}" if str(new).strip() else "nothing"
             return Edit(pinned, before, old, f"Replace the text of the note {line(note.title)}, which begins {line(old)} ({len(old)} characters), "
-                        f"in the notebook {line(arguments['notebook'])} with {into}? The old text is not kept: this cannot be undone.")
+                        f"in the notebook {line(arguments['notebook'])} with {into}? The old text is not kept: this cannot be undone.", kept)
         if tool == "studio_rename":
             try:
                 item = await resolve_studio_item(client, notebook, arguments["item"].strip(), mutating=True)
