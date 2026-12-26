@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  tests:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the bundle
+        run: |
+          python3 packaging/build.py
+          test -f "dist/${GITHUB_REPOSITORY#*/}-${GITHUB_REF_NAME#v}.mcpb"
+      - name: Make the release
+        run: gh release create "$GITHUB_REF_NAME" dist/*.mcpb dist/server.json --verify-tag --generate-notes
+
+  registry:
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PUBLISHER: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.43/mcp-publisher_linux_amd64.tar.gz
+      PUBLISHER_SHA256: e648d3fb336d7d80e3a4b3e4cdf34fd3af0aeec7c97f5e3d31ef38ef5f59b4e1
+    steps:
+      - name: Get the registry's publisher
+        run: |
+          curl -fsSL -o publisher.tar.gz "$PUBLISHER"
+          echo "$PUBLISHER_SHA256  publisher.tar.gz" | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+      - name: Publish the card
+        run: |
+          gh release download "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -p server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

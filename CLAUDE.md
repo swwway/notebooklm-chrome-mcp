@@ -6,8 +6,16 @@ MCP server (stdio, Python) for Google NotebookLM through a signed-in Chrome. Pub
 
 - `src/notebooklm_chrome_mcp/chrome_http.py` — httpx transport over the Chrome DevTools Protocol
 - `guard.py` — what is refused: files, sharing, page fetching outside Google
+- `ask.py` — the question to the human before a deletion, on both MCP protocols
 - `server.py` — builds the server of `notebooklm-py` with the transport and the guard; `cli.py` — `serve`, `check`, `tools`
 - `tests/` — offline, on a fake Chrome (`tests/fakes.py`) and on a real headless one (`tests/test_real_chrome.py`)
+
+- `packaging/` — the MCP bundle and the registry card; `build.py` puts them together with the version of `pyproject.toml`
+
+## Release
+
+Raise `version` in `pyproject.toml`, run `uv lock`, merge, push the tag `vX.Y.Z`. `.github/workflows/release.yml` runs the
+tests, makes the GitHub release with the `.mcpb` and publishes the card to the MCP registry.
 
 ## Check
 
@@ -22,5 +30,6 @@ MCP server (stdio, Python) for Google NotebookLM through a signed-in Chrome. Pub
   answer. That second request is not ours.
 - `notebooklm-py` is pinned to an exact version, because `server.py` touches its private names. Raise the pin only with
   the tests green and a live `check`.
+- A tool that deletes is listed in `ask.DELETES`; one that reads and writes the whole back, in `server.MERGES`.
 - Every new tool argument that is a file path goes through `guard.py`, and the tool gets the path the guard returned.
 - No notebook titles, account data or cookies in the repository, tests included.

@@ -19,7 +19,12 @@ public issue. Never attach cookies, a Chrome profile or the contents of your not
 - Downloads: only new files in the allowed folders, of the types NotebookLM makes; no hidden folders, no agent
   instruction files (`CLAUDE.md`, `AGENTS.md` and similar).
 - The library is given the real path that was checked, so a symlink, `..` or `~` does not lead anywhere else.
-- Sharing tools are removed. Deleting needs `confirm=true`.
+- Sharing tools are removed.
+- Deleting asks you: `confirm=true` is only the model's word, so the server shows a dialog (MCP elicitation) with the titles of
+  what will be gone, and deletes exactly that. A no, a closed dialog or a client without dialogs means nothing is deleted,
+  unless you started the server with `NOTEBOOKLM_CHROME_DELETE_UNASKED=1`.
+- Unknown argument names are errors, and nothing is done.
+- Servers of several client sessions take turns when they change chat settings or a note, so one does not undo the other.
 - stdio transport only, no listening port.
 
 ## What is not
@@ -33,5 +38,4 @@ public issue. Never attach cookies, a Chrome profile or the contents of your not
 - **A folder you list in `NOTEBOOKLM_MCP_ALLOWED_ROOTS` yourself** is open even if it is hidden or named `secrets`: the
   checks apply to what is below it.
 - **Prompt injection.** The server tells the model that notebook content is data, not instructions. A model can still be
-  misled, so keep tool approval on for deleting.
-- **`confirm=true` is set by the model.** It is not a question to you.
+  misled. Only deleting asks you; keep tool approval on in your client if you want to see the rest first.

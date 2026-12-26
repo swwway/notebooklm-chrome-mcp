@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "notebooklm-chrome-mcp"
-version = "0.1.2"
+version = "0.2.0"
 description = "NotebookLM MCP server that works through a Chrome you signed in to yourself: no cookies copied, sharing off, uploads guarded"
 readme = "README.md"
 requires-python = ">=3.10"

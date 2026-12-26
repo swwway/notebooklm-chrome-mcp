@@ -1,0 +1,72 @@
+{
+  "manifest_version": "0.4",
+  "name": "notebooklm-chrome-mcp",
+  "display_name": "NotebookLM through your Chrome (Aspthea)",
+  "version": "0.0.0",
+  "description": "NotebookLM through a Chrome you signed in to: no cookies copied, no sharing, deleting asks you first",
+  "long_description": "Notebooks, sources, cited answers, audio, video, reports and research in Google NotebookLM, through a Chrome you started and signed in to yourself.\n\nCookies stay in Chrome, sharing is off, uploads come from one folder, deleting takes your yes. **Start that Chrome first:** see the README.\n\nUnofficial. Not affiliated with Google. NotebookLM has no public API, and Google's terms may not allow automated access.",
+  "author": {
+    "name": "Aspthea",
+    "url": "https://aspthea.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/swwway/notebooklm-chrome-mcp.git"
+  },
+  "homepage": "https://aspthea.com",
+  "documentation": "https://github.com/swwway/notebooklm-chrome-mcp#readme",
+  "support": "https://github.com/swwway/notebooklm-chrome-mcp/issues",
+  "server": {
+    "type": "uv",
+    "entry_point": "serve.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--locked",
+        "serve.py"
+      ],
+      "env": {
+        "NOTEBOOKLM_MCP_ALLOWED_ROOTS": "${user_config.folder}",
+        "NOTEBOOKLM_CHROME_URL": "${user_config.chrome_url}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "keywords": [
+    "notebooklm",
+    "chrome",
+    "research",
+    "citations"
+  ],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://policies.google.com/privacy"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "user_config": {
+    "folder": {
+      "type": "directory",
+      "title": "Folder for files",
+      "description": "Uploads come only from this folder, downloads go only to it",
+      "required": true
+    },
+    "chrome_url": {
+      "type": "string",
+      "title": "Chrome debugging address",
+      "description": "Of the Chrome you started for NotebookLM. This computer only",
+      "default": "http://127.0.0.1:9222",
+      "required": false
+    }
+  }
+}

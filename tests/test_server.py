@@ -229,7 +229,9 @@ class OverStdio(unittest.TestCase):
 
             async def run():
                 async with Client(params) as client:
-                    offered = {t.name: set(t.input_schema["properties"]) for t in (await client.list_tools()).tools}
+                    tools = (await client.list_tools()).tools
+                    offered = {t.name: set(t.input_schema["properties"]) for t in tools}
+                    self.assertEqual([t.name for t in tools if t.input_schema.get("additionalProperties") is not False], [])
 
                     async def call(tool, **arguments):
                         got = await client.call_tool(tool, arguments)
@@ -239,8 +241,9 @@ class OverStdio(unittest.TestCase):
                         await call("source_add", notebook="n", source_type="file", bytes_base64="eA==", filename="x.txt"),
                         await call("studio_download", notebook="n", artifact="a", path=str(root / "x.m4a")),
                         await call("share_set_access", notebook="n", public=True, confirm=True),
+                        await call("source_add", notebook="n", source_type="text", text="x", titel="y"),
                         await call("notebook_list")]
-            offered, (upload, content, download, share, listing) = asyncio.run(run())
+            offered, (upload, content, download, share, misspelt, listing) = asyncio.run(run())
         self.assertLessEqual({"notebook_list", "chat_ask", "source_add", "studio_generate", "source_search"}, set(offered))
         self.assertEqual({name for name in offered if "share" in name}, {"share_status"})
         self.assertEqual({a for arguments in offered.values() for a in arguments}, set(ARGUMENTS))
@@ -252,6 +255,7 @@ class OverStdio(unittest.TestCase):
         self.assertTrue(content[0] and "bytes_base64 is off" in content[1], content)
         self.assertTrue(download[0] and "is outside" in download[1], download)
         self.assertTrue(share[0], share)
+        self.assertTrue(misspelt[0] and "titel" in misspelt[1], misspelt)
         self.assertTrue(listing[0] and "no Chrome" in listing[1], listing)
 
     def test_installed_library_is_the_pinned_one(self):
