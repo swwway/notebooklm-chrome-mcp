@@ -288,10 +288,13 @@ class Replacing(Case):
         self.assertEqual(human.asked, [])
         self.assertEqual([done for _, _, done in answers], [[done] for _, _, _, done in REPLACES.values()])
 
-    def test_a_note_that_is_not_there_is_not_written(self):
-        [(error, text, done)] = self.calls([("note_save", {"notebook": NOTEBOOK, "note": OTHER, "content": "hat"})], Human(YES))
-        self.assertTrue(error and "NOT_FOUND" in text, text)
-        self.assertEqual(done, [])
+    def test_nothing_to_write_or_nowhere(self):
+        absent, empty = self.calls([("note_save", {"notebook": NOTEBOOK, "note": OTHER, "content": "hat"}),
+                                    ("note_save", {"notebook": NOTEBOOK, "note": NOTE})], Human(YES))
+        for (error, text, done), why in ((absent, "NOT_FOUND"), (empty, "provide 'title' and/or 'content'")):
+            with self.subTest(why):
+                self.assertTrue(error and why in text, text)
+                self.assertEqual(done, [])
 
 
 HOLD = """

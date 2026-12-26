@@ -99,6 +99,8 @@ async def replaced(context, tool, arguments):
     names = {"note_save": ["note"], "source_rename": ["source"], "studio_rename": ["item"]}.get(tool, [])
     if tool not in RENAMES | {"note_save", "chat_configure"} or not all(text(n) for n in ["notebook", *names]):
         return None
+    if tool == "note_save" and arguments.get("title") is None and arguments.get("content") is None:
+        return None  # nothing to change: the tool says so itself
     with mcp_errors():
         client = await get_client(context)
         notebook = await resolve_notebook(client, arguments["notebook"], strict=True)
