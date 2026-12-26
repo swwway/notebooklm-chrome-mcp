@@ -20,11 +20,13 @@ public issue. Never attach cookies, a Chrome profile or the contents of your not
   instruction files (`CLAUDE.md`, `AGENTS.md` and similar).
 - The library is given the real path that was checked, so a symlink, `..` or `~` does not lead anywhere else.
 - Sharing tools are removed.
-- Deleting asks you: `confirm=true` is only the model's word, so the server shows a dialog (MCP elicitation) with the titles of
-  what will be gone, and deletes exactly that. A no, a closed dialog or a client without dialogs means nothing is deleted,
-  unless you started the server with `NOTEBOOKLM_CHROME_DELETE_UNASKED=1`.
+- What NotebookLM cannot bring back asks you: `confirm=true` is only the model's word, so before a deletion the server shows a
+  dialog (MCP elicitation) with the titles of what will be gone, and deletes exactly that. The same before the text of a note or
+  the custom instructions of a chat are replaced; adding to a note keeps its text and does not ask. A no, a closed dialog or a
+  client without dialogs means nothing is done, unless you started the server with `NOTEBOOKLM_CHROME_DONT_ASK=1`.
+- Renaming and changing chat settings return the previous name or settings, so they can be put back.
 - Unknown argument names are errors, and nothing is done.
-- Servers of several client sessions take turns when they change chat settings or a note, so one does not undo the other.
+- Servers of several client sessions take turns when they rename, change chat settings or a note, so one does not undo the other.
 - stdio transport only, no listening port.
 
 ## What is not
@@ -38,4 +40,4 @@ public issue. Never attach cookies, a Chrome profile or the contents of your not
 - **A folder you list in `NOTEBOOKLM_MCP_ALLOWED_ROOTS` yourself** is open even if it is hidden or named `secrets`: the
   checks apply to what is below it.
 - **Prompt injection.** The server tells the model that notebook content is data, not instructions. A model can still be
-  misled. Only deleting asks you; keep tool approval on in your client if you want to see the rest first.
+  misled. Only what cannot be undone asks you; keep tool approval on in your client if you want to see the rest first.

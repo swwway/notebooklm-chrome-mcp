@@ -13,8 +13,9 @@ project changes how they reach Google and what they are allowed to do:
   files, `secrets` folders and notes named like a password, a key or a token are refused even there. Downloads are
   always new files, never in a hidden folder.
 - **No sharing.** The tools that open a notebook to other people are removed.
-- **Deleting takes a human.** Before a notebook, a source or a note is deleted, the server asks you in a dialog and names what
-  will be gone. If your MCP client has no dialogs, it refuses.
+- **What cannot be undone takes a human.** Before a notebook, a source or a note is deleted, and before the text of a note or your
+  own chat instructions are replaced, the server asks you in a dialog and names what will be gone. If your MCP client has no
+  dialogs, it refuses.
 - **Google only.** A request or a redirect to any other host is refused, and so is a Chrome on another machine.
 - **Light on the browser.** The hidden page loads nothing of NotebookLM and closes after a minute of silence.
 
@@ -66,7 +67,7 @@ no Python set up by you.
 |---|---|---|
 | `NOTEBOOKLM_CHROME_URL` | `http://127.0.0.1:9222` | Chrome's debugging address. Loopback only |
 | `NOTEBOOKLM_MCP_ALLOWED_ROOTS` | the folder the client was started in | Folders for uploads and downloads, separated by `:`. If the client starts in your home folder, above it, or in a hidden, `secrets` or `credentials` folder, the default is `files` in the settings folder |
-| `NOTEBOOKLM_CHROME_DELETE_UNASKED` | off | `1` lets the model delete without asking you. For automation, and for clients without dialogs if you approve each tool call there |
+| `NOTEBOOKLM_CHROME_DONT_ASK` | off | `1` lets the model delete and replace without asking you. For automation, and for clients without dialogs if you approve each tool call there |
 | `NOTEBOOKLM_CHROME_HOME` | `~/.config/notebooklm-chrome-mcp` | Settings folder. Holds a login file with placeholders, because the library asks for one |
 | `NOTEBOOKLM_CHROME_IDLE` | `60` | Seconds of silence before the hidden page is closed |
 | `NOTEBOOKLM_CHROME_TRACE` | off | `1` prints one line per request to stderr: host and path, no query and no content |
