@@ -20,7 +20,7 @@ SECRET_NAME = re.compile(
     r"|(?:api|private|ssh|gpg|pgp)[-_ .]?keys?|^keys?(?=\.)|(?:backup|recovery)[-_ ]?codes?|seed[-_ ]?phrases?)(?![a-z])", re.I)
 # Files a coding agent obeys: a generated report saved under such a name would become instructions.
 INSTRUCTIONS = {"claude.md", "claude.local.md", "agent.md", "agents.md", "agents.override.md", "gemini.md", "qwen.md",
-                "warp.md", "skill.md"}
+                "warp.md", "skill.md", "memory.md"}
 
 
 class Refused(Exception):

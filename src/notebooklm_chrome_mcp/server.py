@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import tempfile
 from pathlib import Path
 
 from . import chrome_http
@@ -52,9 +53,11 @@ def placeholder_login():
         os.chmod(d, 0o700)
     cookies = [{"name": n, "value": "held-by-chrome", "domain": ".google.com", "path": "/", "expires": 4102444800,
                 "httpOnly": True, "secure": True, "sameSite": "None"} for n in PLACEHOLDER_COOKIES]
-    path.unlink(missing_ok=True)
-    with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+    # Several servers may start at once: each puts a whole file in place, and nobody finds it missing
+    fd, new = tempfile.mkstemp(dir=path.parent, prefix=".new-")
+    with open(fd, "w") as f:
         json.dump({"cookies": cookies, "origins": []}, f)
+    os.replace(new, path)
     return path
 
 

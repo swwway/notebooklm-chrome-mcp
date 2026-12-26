@@ -6,6 +6,7 @@ import re
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import version
 from pathlib import Path
 from types import SimpleNamespace
@@ -92,7 +93,7 @@ class Files(unittest.TestCase):
     def test_downloads_are_new_files_of_known_types(self):
         (self.root / "taken.mp4").write_text("")
         self.assertIn("already exists", self.refused("studio_download", self.root / "taken.mp4"))
-        for name in ("CLAUDE.md", "docs/AGENTS.md", "skills/x/skill.md", "GEMINI.md"):
+        for name in ("CLAUDE.md", "docs/AGENTS.md", "skills/x/skill.md", "GEMINI.md", "MEMORY.md"):
             self.assertIn("instructions", self.refused("studio_download", self.root / name), name)
         for name in ("run.sh", "Makefile", "x.py", "authorized_keys", "x.plist", "x.js", "x"):
             self.assertIn("only these types", self.refused("studio_download", self.root / name), name)
@@ -163,6 +164,16 @@ class Login(unittest.TestCase):
             cookies = json.loads(server.placeholder_login().read_text())["cookies"]
             self.assertEqual({c["value"] for c in cookies}, {"held-by-chrome"})
             self.assertLessEqual({"SID", "__Secure-1PSIDTS"}, {c["name"] for c in cookies})
+
+    def test_servers_starting_together_find_a_whole_file(self):
+        def starts(_):
+            for _ in range(100):
+                self.assertTrue(json.loads(server.placeholder_login().read_text())["cookies"])
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"NOTEBOOKLM_CHROME_HOME": folder}):
+            with ThreadPoolExecutor(6) as pool:
+                list(pool.map(starts, range(6)))
+            self.assertEqual(os.listdir(Path(folder, "profiles", server.PROFILE)), ["storage_state.json"])
 
     def test_chrome_address_must_be_loopback(self):
         with mock.patch.dict(os.environ, {"NOTEBOOKLM_CHROME_URL": "http://10.0.0.5:9222"}):
